@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KH Missing Link — Animation Viewer</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="css/viewer.css">
+</head>
+<body>
+  <!-- APK gate: data stays locked until a valid KH Missing Link APK is selected -->
+  <div id="gate">
+    <div class="gate-card">
+      <div class="kh">Kingdom Hearts</div>
+      <h1>Missing Link</h1>
+      <div class="sub">Animation Viewer — closed beta.<br>Select the game <b>APK</b> to unlock the data.</div>
+      <button class="pick" id="pickApk">1 · Select APK…</button>
+      <input id="apkInput" type="file" accept=".apk,.xapk" hidden>
+      <div id="keyStep" hidden>
+        <div class="step2">2 · Enter the game AES key</div>
+        <input id="aesInput" type="text" spellcheck="false" autocomplete="off" placeholder="AES-256 key (64 hex characters)">
+        <button class="pick" id="unlockBtn">Unlock</button>
+      </div>
+      <div class="status" id="gateStatus"></div>
+      <div class="hint">The APK and key are checked locally on your machine and never uploaded.</div>
+    </div>
+  </div>
+
+  <!-- main app (hidden until unlocked) -->
+  <div id="app">
+    <aside id="side">
+      <header>
+        <div class="kh">Kingdom Hearts</div>
+        <h1>Missing Link</h1>
+        <div class="sub">Animation Viewer — closed beta</div>
+        <div id="gpu">GPU: —</div>
+      </header>
+      <div class="ctl"><select id="char"></select></div>
+      <div class="ctl"><input id="q" type="search" placeholder="Filter (name or gesture)…"></div>
+      <div class="ctl" style="justify-content:space-between"><span id="count"></span>
+        <label class="inl"><input type="checkbox" id="onlynamed"> named only</label></div>
+      <div id="list"></div>
+    </aside>
+    <div id="main">
+      <canvas id="c"></canvas>
+      <div id="hud"><div id="info"><div class="t">—</div><div class="g"></div><div class="d"></div></div></div>
+      <div id="scrim">Loading…</div>
+      <details id="help" open>
+        <summary>Controls</summary>
+        <dl>
+          <dt>W A S D / arrows</dt><dd>move</dd>
+          <dt>Left drag</dt><dd>rotate</dd>
+          <dt>Right drag</dt><dd>pan</dd>
+          <dt>Wheel</dt><dd>zoom</dd>
+          <dt>R</dt><dd>reset view</dd>
+        </dl>
+        <label class="inl" for="move">Move speed <span id="movev">1.0×</span></label>
+        <input id="move" type="range" min="1" max="50" value="10">
+      </details>
+      <div id="bar">
+        <button id="play" class="on">⏸ Pause</button>
+        <button id="loop" class="on">⟳ Loop</button>
+        <button id="inplace" class="on" title="Keep the character centered instead of letting the clip carry it away">⌖ In place</button>
+        <div class="seek"><input id="seek" type="range" min="0" max="1000" value="0"></div>
+        <label class="inl">Speed <span id="spdv">1.0×</span></label>
+        <input id="spd" type="range" min="10" max="200" value="100" style="width:110px">
+        <span style="flex:1"></span>
+        <button id="rename" title="Rename this animation's label (saved)">✎ Rename</button>
+        <input id="renameInput" type="text" hidden placeholder="New label — Enter to save, Esc to cancel">
+        <button id="renameReset" title="Restore the original label" hidden>↺</button>
+        <button id="expone" class="exp" title="Export mesh + just this animation as .glb">⬇ This animation</button>
+        <button id="expall" class="exp" title="Download the full glb (mesh + all animations)">⬇ Full character</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }}
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

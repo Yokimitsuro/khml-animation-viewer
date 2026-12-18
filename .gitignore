@@ -1,0 +1,15 @@
+# Game-derived data: supply your own, never commit it
+/anims/
+/anim_db.json
+/anim_manifest.json
+*.glb
+*.apk
+*.xapk
+*.pak
+
+# Build output and local state
+/app_rust/target/
+/dist/
+*.exe
+*.WebView2/
+__pycache__/
