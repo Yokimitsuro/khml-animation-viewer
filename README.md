@@ -1,18 +1,39 @@
 # KHML Animation Viewer
 
-A Windows desktop viewer for character models and animations extracted from the closed beta of
-*Kingdom Hearts: Missing Link*. It plays glTF (`.glb`) models with their animation clips, lets you
-label the clips, and exports single animations.
+A Windows desktop viewer for the character models and animations of the closed beta of
+*Kingdom Hearts: Missing Link*. Give it your copy of the game's APK and its AES key: it extracts
+the models, converts them and shows them.
 
-> **No game data is included.** This repository holds only the viewer. The app does not extract or
-> decrypt anything either: you need models you have already converted to `.glb` yourself, laid out as
-> described under [Model data](#model-data). Without them the viewer opens but has nothing to show.
+> **No game data is included**, and neither is the key.
+
+## Getting started
+
+1. Download the latest release and unzip it.
+2. Run `KHML Animation Viewer.exe`, select the APK and enter the AES key.
+
+That is all. Extraction takes well under a minute on a desktop PC, needs no internet connection and
+only happens once. Models are stored in `%LOCALAPPDATA%\KHML Animation Viewer` (about 450 MB for
+everything); the key is never saved.
+
+### How many models will I get?
+
+The APK contains only a few of them: the default player body, some of its parts and one Keyblade.
+Everything else (enemies, NPCs, outfits, the other weapons, almost every animation) was downloaded
+by the game on first launch, from servers that no longer exist.
+
+If you still have that data, keep it in the same folder as the APK, or anywhere below it. The app
+finds it by itself and extracts all 210 models. It is the set of `pakchunk…` folders that the game
+kept on the phone in
+
+```
+Android/data/com.square_enix.android_googleplay.cbtKHMissingLinkww/files
+```
 
 ## Features
 
-- Browse models by category; models without animations are shown as static
+- 210 models by category, 26 of them animated, with 1,175 clips
 - Play, pause, loop, scrub and change speed, with an *In place* mode that keeps the body centered
-- Rename any animation; names, unlock state and settings are kept between launches
+- Rename any animation; names and settings are kept between launches
 - Export the current animation, or the whole character, as `.glb`
 - Free camera that stays where you left it when you switch models
 
@@ -22,70 +43,41 @@ label the clips, and exports single animations.
 | Left drag / right drag / wheel | Rotate / pan / zoom |
 | `R` | Reset view |
 
+Very few animations have a real name in the game files; most are only numbered. Labels marked with
+`?` are guesses based on those numbers.
+
 ## Requirements
 
-- Windows 10 or 11 with the [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on most systems)
-- An internet connection: three.js is loaded from jsDelivr
-- The game's APK and its AES key. On first launch the app asks for both and checks them locally.
-  This is only an ownership check; the key is compared against a hash and is not stored.
+Windows 10 or 11 (64-bit) with the [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/),
+preinstalled on most systems.
 
-## Usage
+## How it works
 
-1. Download the latest release and unzip it.
-2. Put your model data in the same folder as `KHML Animation Viewer.exe`.
-3. Run the app and select the APK, then enter the key.
+| Folder | What it is |
+| --- | --- |
+| `app/` | The window (Rust, tao + wry). Serves the pages and models on localhost and runs the extractor. |
+| `web/` | The viewer itself (three.js), compiled into the app. |
+| `extractor/` | `khml-extract.exe` (C#, [CUE4Parse](https://github.com/FabianFG/CUE4Parse)): reads the game packages, bakes the clothing tints the game applies at runtime, and writes one `.glb` per model. |
 
-Settings live in `%LOCALAPPDATA%\KHML Animation Viewer`. Set `KHML_DATA_DIR` to use another folder.
+The extractor also works on its own; it reads the key from standard input:
 
-## Model data
-
+```powershell
+$key | .\khml-extract.exe --apk game.apk --out models [--game downloaded-data]
 ```
-KHML Animation Viewer.exe
-anim_viewer.html, css/, js/, favicon.png
-anim_manifest.json      required: list of models
-anim_db.json            optional: gesture labels
-anims/*.glb             one file per model, containing the mesh and its clips
-```
-
-`anim_manifest.json`
-
-```json
-[
-  { "id": "e0001", "cat": "enemy", "name": "e0001 - Enemy", "glb": "anims/enemy_e0001.glb", "n": 61 }
-]
-```
-
-`cat` is one of `player`, `enemy`, `custom_npc`, `npc`, `wep`, `outfit`, `hair`, `face`, `accessory`.
-`n` is the number of animations (`0` for a static model).
-
-`anim_db.json`, keyed by clip name
-
-```json
-{
-  "A_e0001_0010": { "type": "body", "gesture": "Idle / wait", "source": "inferred(ID)" }
-}
-```
-
-`source` is `name` when the label comes from the file name, `inferred(...)` when it is a guess from the
-action number, `cutscene`, or `none`.
 
 ## Building
 
-With a [Rust](https://rustup.rs) toolchain (MSVC):
+With a [Rust](https://rustup.rs) toolchain (MSVC) and the [.NET 10 SDK](https://dotnet.microsoft.com/download):
 
-```
-cd app_rust
-cargo test --release
-cargo build --release
+```powershell
+.\build.ps1
 ```
 
-The app looks for `anim_viewer.html` in its own folder and then in the parent folders, so the build can
-be run straight from `app_rust/target/release`.
-
-To run the viewer in a browser instead, use `python serve.py` and open
-<http://127.0.0.1:41783/anim_viewer.html>.
+The result is in `dist/`.
 
 ## Disclaimer
 
-Unofficial fan project, not affiliated with or endorsed by Square Enix or Disney. *Kingdom Hearts* and
-all related assets belong to their respective owners.
+Unofficial fan project, not affiliated with or endorsed by Square Enix or Disney. *Kingdom Hearts*
+and all related assets belong to their respective owners. Use it only with your own copy of the game.
+
+Third-party components are listed in [THIRD-PARTY.md](THIRD-PARTY.md).

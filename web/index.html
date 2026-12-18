@@ -8,25 +8,33 @@
 <link rel="stylesheet" href="css/viewer.css">
 </head>
 <body>
-  <!-- APK gate: data stays locked until a valid KH Missing Link APK is selected -->
-  <div id="gate">
-    <div class="gate-card">
+  <!-- first run, or when changing the source files -->
+  <div id="setup" class="hidden">
+    <div class="setup-card">
+      <button id="setupClose" title="Back to the viewer" hidden>✕</button>
       <div class="kh">Kingdom Hearts</div>
       <h1>Missing Link</h1>
-      <div class="sub">Animation Viewer — closed beta.<br>Select the game <b>APK</b> to unlock the data.</div>
-      <button class="pick" id="pickApk">1 · Select APK…</button>
-      <input id="apkInput" type="file" accept=".apk,.xapk" hidden>
-      <div id="keyStep" hidden>
-        <div class="step2">2 · Enter the game AES key</div>
-        <input id="aesInput" type="text" spellcheck="false" autocomplete="off" placeholder="AES-256 key (64 hex characters)">
-        <button class="pick" id="unlockBtn">Unlock</button>
+      <div class="sub">Animation Viewer — closed beta.<br>The models are extracted from your own copy of the game.</div>
+      <div id="setupForm">
+        <button class="pick" id="pickApk">1 · Select APK…</button>
+        <div id="keyStep" hidden>
+          <div class="step">2 · Enter the game's AES key</div>
+          <input id="aesInput" type="text" spellcheck="false" autocomplete="off" placeholder="AES-256 key (64 hex characters)">
+          <button class="pick" id="extract" disabled>Extract models</button>
+          <div class="source">Downloaded game data: <span id="gamePath"></span>
+            <button class="link" id="pickGame">change…</button> <button class="link" id="clearGame" hidden>automatic</button></div>
+        </div>
       </div>
-      <div class="status" id="gateStatus"></div>
-      <div class="hint">The APK and key are checked locally on your machine and never uploaded.</div>
+      <div id="setupProgress" hidden>
+        <progress id="progressBar"></progress>
+        <div id="progressText"></div>
+        <button id="cancel">Cancel</button>
+      </div>
+      <div class="status" id="setupStatus"></div>
+      <div class="hint">Everything happens on this computer. Nothing is uploaded and the key is not saved.</div>
     </div>
   </div>
 
-  <!-- main app (hidden until unlocked) -->
   <div id="app">
     <aside id="side">
       <header>
@@ -40,6 +48,7 @@
       <div class="ctl" style="justify-content:space-between"><span id="count"></span>
         <label class="inl"><input type="checkbox" id="onlynamed"> named only</label></div>
       <div id="list"></div>
+      <footer><span id="source"></span> <button class="link" id="changeSource">extract again…</button></footer>
     </aside>
     <div id="main">
       <canvas id="c"></canvas>
@@ -76,8 +85,8 @@
 
   <script type="importmap">
   { "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    "three": "./vendor/three/three.module.min.js",
+    "three/addons/": "./vendor/three/addons/"
   }}
   </script>
   <script type="module" src="js/main.js"></script>

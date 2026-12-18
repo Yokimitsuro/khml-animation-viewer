@@ -1,7 +1,7 @@
-// App orchestration: APK gate -> load data -> build UI -> drive the Viewer.
+// App orchestration: extract models if needed -> load data -> build UI -> drive the Viewer.
 import { Viewer } from './viewer.js';
 import { loadData, clipInfo, CATEGORY_LABELS, CATEGORY_ORDER } from './data.js';
-import { mountGate } from './gate.js';
+import { openSetup } from './setup.js';
 import * as store from './store.js';
 
 const $ = s => document.querySelector(s);
@@ -14,16 +14,18 @@ function saveLabels() { store.set('labels', labels); }
 function isCustom(name) { return Object.prototype.hasOwnProperty.call(labels, name); }
 function displayGesture(name) { return isCustom(name) ? labels[name] : clipInfo(db, name).gesture; }
 
-mountGate(start);   // reveals the app only after a valid APK is selected
+start();
 
 async function start() {
-  $('#app').classList.add('ready');
   try {
     ({ db, manifest } = await loadData());
   } catch {
-    $('#scrim').textContent = 'No model data found. Put anim_manifest.json and the anims folder next to the app.';
+    openSetup(start);   // nothing extracted yet
     return;
   }
+  $('#app').classList.add('ready');
+  $('#source').textContent = store.get('complete', true) ? `${manifest.length} models`
+    : `Only the ${manifest.length} models inside the APK; the rest are in the game's downloaded data`;
   viewer = new Viewer($('#c'));
   viewer.resize();
   $('#gpu').textContent = 'GPU: ' + viewer.gpuName();
@@ -116,6 +118,8 @@ function setPlayBtn(playing) {
 }
 
 function wireControls() {
+  // a reload starts clean with the new models; it only happens if an extraction succeeds
+  $('#changeSource').onclick = () => openSetup(() => location.reload(), { canClose: true });
   $('#play').onclick = () => setPlayBtn(viewer.togglePlay());
   $('#loop').onclick = () => { const on = !$('#loop').classList.contains('on'); $('#loop').classList.toggle('on', on); viewer.setLoop(on); setPlayBtn(true); };
   $('#inplace').onclick = () => { const on = !$('#inplace').classList.contains('on'); $('#inplace').classList.toggle('on', on); viewer.setInPlace(on); };

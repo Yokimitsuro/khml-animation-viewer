@@ -1,15 +1,12 @@
-# Game-derived data: supply your own, never commit it
-/anims/
-/anim_db.json
-/anim_manifest.json
+# Game data never belongs here
 *.glb
 *.apk
 *.xapk
+*.obb
 *.pak
 
-# Build output and local state
-/app_rust/target/
+# Build output
 /dist/
-*.exe
-*.WebView2/
-__pycache__/
+/app/target/
+/extractor/bin/
+/extractor/obj/
