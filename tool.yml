@@ -1,0 +1,5 @@
+title: KHML Animation Viewer
+description: Shows the models and animations of Missing-Link, from your own copy of the game and its key.
+windows:
+  download: KHML-Animation-Viewer-*-win64.zip
+  open: KHML Animation Viewer.exe
